@@ -1,0 +1,552 @@
+ <!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>FPS Тест 🔥</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background: #0a0a0f;
+    overflow: hidden;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    width: 100vw;
+    height: 100vh;
+    user-select: none;
+}
+
+canvas {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+
+#hud {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    padding: 12px 20px;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(180deg, rgba(0,0,0,0.7) 0%, transparent 100%);
+    pointer-events: none;
+}
+
+#hud .icons-count {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 0 20px rgba(255,255,255,0.3);}
+
+#hud .fps-display {
+    font-size: 16px;
+    font-weight: 600;
+    color: #888;
+    font-variant-numeric: tabular-nums;
+}
+
+#startScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a0f 70%);
+}
+
+#startScreen .logo {
+    font-size: 72px;
+    margin-bottom: 20px;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+}
+
+#startScreen h1 {
+    font-size: clamp(22px, 5vw, 36px);
+    color: #fff;
+    text-align: center;
+    margin-bottom: 8px;
+    padding: 0 20px;
+    background: linear-gradient(135deg, #00f5ff, #ff00e5, #ffaa00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+#startScreen p {
+    font-size: clamp(14px, 3vw, 18px);
+    color: #666;
+    text-align: center;
+    margin-bottom: 40px;
+    padding: 0 30px;
+    max-width: 400px;    line-height: 1.5;
+}
+
+#startBtn {
+    padding: 16px 60px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, #6c5ce7, #a855f7, #ec4899);
+    border: none;
+    border-radius: 60px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    box-shadow: 0 0 40px rgba(168, 85, 247, 0.4), 0 0 80px rgba(168, 85, 247, 0.15);
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-transform: uppercase;
+}
+
+#startBtn:active {
+    transform: scale(0.95);
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.6);
+}
+
+#resultScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 5, 10, 0.95);
+    backdrop-filter: blur(20px);
+    padding: 20px;
+}
+
+#resultScreen .result-emoji {
+    font-size: 80px;
+    margin-bottom: 20px;
+    animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes bounceIn {
+    0% { transform: scale(0); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+#resultScreen .result-title {
+    font-size: clamp(24px, 6vw, 42px);
+    font-weight: 800;    text-align: center;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: fadeInUp 0.5s ease 0.2s both;
+}
+
+#resultScreen .result-score {
+    font-size: clamp(16px, 4vw, 22px);
+    color: #aaa;
+    margin-bottom: 8px;
+    animation: fadeInUp 0.5s ease 0.35s both;
+}
+
+#resultScreen .result-subtitle {
+    font-size: clamp(13px, 3vw, 16px);
+    color: #555;
+    margin-bottom: 40px;
+    animation: fadeInUp 0.5s ease 0.45s both;
+}
+
+@keyframes fadeInUp {
+    0% { transform: translateY(30px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+#restartBtn {
+    padding: 14px 50px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, #00b894, #00cec9);
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 0 30px rgba(0, 206, 201, 0.3);
+    animation: fadeInUp 0.5s ease 0.6s both;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+#restartBtn:active {
+    transform: scale(0.95);
+}
+
+.bg-particles {
+    position: fixed;
+    inset: 0;    z-index: 0;
+    pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas" class="bg-particles"></canvas>
+<canvas id="mainCanvas"></canvas>
+
+<div id="hud">
+    <div class="icons-count">🔷 <span id="iconCount">0</span></div>
+    <div class="fps-display"><span id="fpsDisplay">60</span> FPS</div>
+</div>
+
+<div id="startScreen">
+    <div class="logo">⚡</div>
+    <h1>Готов проверить свой телефон на мощь?</h1>
+    <p>Мы будем нагружать экран SVG-иконками пока устройство не сдастся. Посмотрим, на что ты способен!</p>
+    <button id="startBtn">Начать 🚀</button>
+</div>
+
+<div id="resultScreen">
+    <div class="result-emoji" id="resultEmoji">🔥</div>
+    <div class="result-title" id="resultTitle">Титул</div>
+    <div class="result-score" id="resultScore">0 иконок</div>
+    <div class="result-subtitle" id="resultSubtitle">подзаголовок</div>
+    <button id="restartBtn">Ещё раз 🔄</button>
+</div>
+
+<script>
+// ============ SVG ICON DEFINITIONS ============
+const SVG_TEMPLATES = [
+    // Star
+    `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFD700"/><stop offset="100%" stop-color="#FF6B00"/></linearGradient></defs><polygon points="20,2 25,15 38,15 27,23 31,37 20,28 9,37 13,23 2,15 15,15" fill="url(#g1)" stroke="#FFF3" stroke-width="0.5"/></svg>`,
+    // Heart
+    `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FF4757"/><stop offset="100%" stop-color="#FF6B81"/></linearGradient></defs><path d="M20 35 C10 25, 0 18, 5 10 C10 2, 18 5, 20 12 C22 5, 30 2, 35 10 C40 18, 30 25, 20 35Z" fill="url(#g2)"/></svg>`,
+    // Diamond
+    `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#48DBFB"/><stop offset="100%" stop-color="#0ABDE3"/></linearGradient></defs><polygon points="20,2 38,18 20,38 2,18" fill="url(#g3)" stroke="#FFF3" stroke-width="0.5"/><polygon points="20,2 28,18 20,38" fill="rgba(255,255,255,0.15)"/></svg>`,
+    // Lightning
+    `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g4" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FECA57"/><stop offset="100%" stop-color="#FF9F43"/></linearGradient></defs><polygon points="22,2 10,22 18,22 14,38 30,16 22,16" fill="url(#g4)"/></svg>`,
+    // Hexagon
+    `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g5" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#A29BFE"/><stop offset="100%" stop-color="#6C5CE7"/></linearGradient></defs><polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="url(#g5)" stroke="#FFF3" stroke-width="0.5"/></svg>`,
+    // Circle burst
+    `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="g6"><stop offset="0%" stop-color="#FD79A8"/><stop offset="100%" stop-color="#E84393"/></radialGradient></defs><circle cx="20" cy="20" r="16" fill="url(#g6)" stroke="#FFF3" stroke-width="0.5"/><circle cx="20" cy="20" r="8" fill="rgba(255,255,255,0.2)"/></svg>`,
+    // Triangle
+    `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g7" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00B894"/><stop offset="100%" stop-color="#00CEC9"/></linearGradient></defs><polygon points="20,3 38,36 2,36" fill="url(#g7)" stroke="#FFF3" stroke-width="0.5"/></svg>`,
+    // Cross/Plus
+    `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g8" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FF6348"/><stop offset="100%" stop-color="#FF4757"/></linearGradient></defs><path d="M15,4 H25 V15 H36 V25 H25 V36 H15 V25 H4 V15 H15 Z" fill="url(#g8)" stroke="#FFF3" stroke-width="0.5"/></svg>`,
+    // Flower    `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g9" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FF9FF3"/><stop offset="100%" stop-color="#F368E0"/></linearGradient></defs><circle cx="20" cy="10" r="8" fill="url(#g9)" opacity="0.8"/><circle cx="30" cy="18" r="8" fill="url(#g9)" opacity="0.8"/><circle cx="26" cy="30" r="8" fill="url(#g9)" opacity="0.8"/><circle cx="14" cy="30" r="8" fill="url(#g9)" opacity="0.8"/><circle cx="10" cy="18" r="8" fill="url(#g9)" opacity="0.8"/><circle cx="20" cy="20" r="6" fill="#FECA57"/></svg>`,
+    // Shield
+    `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g10" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#54A0FF"/><stop offset="100%" stop-color="#2E86DE"/></linearGradient></defs><path d="M20,2 L36,10 V24 C36,32 20,38 20,38 C20,38 4,32 4,24 V10 Z" fill="url(#g10)" stroke="#FFF3" stroke-width="0.5"/><path d="M20,12 L16,20 L20,18 L24,26" stroke="#FFF" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
+    // Crescent moon
+    `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g11" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#DDA0DD"/><stop offset="100%" stop-color="#9B59B6"/></linearGradient></defs><path d="M28,4 A16,16 0 1,0 28,36 A12,12 0 1,1 28,4Z" fill="url(#g11)"/></svg>`,
+    // Spiral / swirl
+    `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g12" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1DD1A1"/><stop offset="100%" stop-color="#10AC84"/></linearGradient></defs><path d="M20,20 m0,-14 a14,14 0 1,1 -10,24 a10,10 0 1,0 7,-18 a6,6 0 1,1 4,11 a3,3 0 1,0 -2,-5" fill="none" stroke="url(#g12)" stroke-width="3" stroke-linecap="round"/></svg>`,
+];
+
+// ============ TITLES ============
+const TITLES = [
+    { min: 0,     max: 5,     emoji: "🍕", title: "Слабее микроволновки", sub: "Твоё устройство явно слабее микроволновки. Она хотя бы еду греет." },
+    { min: 5,     max: 15,    emoji: "🧮", title: "Калькулятор на батарейках", sub: "Калькулятор из 90-х позвонил и требует уважения." },
+    { min: 15,    max: 25,    emoji: "🥔", title: "Картошка с Wi-Fi", sub: "Картошка, которую подключили к интернету. Не спрашивай как." },
+    { min: 25,    max: 40,    emoji: "🍞", title: "Тостер с амбициями", sub: "Тостер, который мечтает стать компьютером. Но пока не дотягивает." },
+    { min: 40,    max: 50,    emoji: "🐢", title: "Черепаха на самокате", sub: "Черепаха купила самокат и думает, что теперь быстрая." },
+    { min: 50,    max: 75,    emoji: "🐌", title: "Улитка на энергетике", sub: "Улитка выпила Red Bull и немного ускорилась. Но не сильно." },
+    { min: 75,    max: 100,   emoji: "🦥", title: "Ленивец после кофе", sub: "Ленивец выпил двойной эспрессо. Движения стали чуть быстрее." },
+    { min: 100,   max: 150,   emoji: "🐕", title: "Дворняга с характером", sub: "Не породистый, но зато с характером и не сдаётся." },
+    { min: 150,   max: 200,   emoji: "💪", title: "Средний боец из подворотни", sub: "Не чемпион, но в драке за FPS ещё может дать сдачи." },
+    { min: 200,   max: 250,   emoji: "🥊", title: "Боксёр второго дивизиона", sub: "До титула далеко, но уже не новичок на ринге." },
+    { min: 250,   max: 350,   emoji: "⚔️", title: "Достойный воин", sub: "Достойный воин, но до легенды ещё пара обновлений железа." },
+    { min: 350,   max: 500,   emoji: "🛡️", title: "Закалённый в боях", sub: "Твоё устройство прошло через многое и выжило. Уважение." },
+    { min: 500,   max: 750,   emoji: "🚀", title: "Полпути к величию", sub: "Ты на полпути к величию. Осталось продать почку на видеокарту." },
+    { min: 750,   max: 1000,  emoji: "🎯", title: "Снайпер FPS", sub: "Каждый кадр на вес золота. Точность и мощь в одном устройстве." },
+    { min: 1000,  max: 1500,  emoji: "💎", title: "Мощный, брат!", sub: "Ты реально мощный, брат. Твой телефон завидует ноутбукам." },
+    { min: 1500,  max: 2000,  emoji: "🏆", title: "Чемпион района", sub: "Все соседи завидуют. Твоё устройство — гордость двора." },
+    { min: 2000,  max: 2500,  emoji: "🛸", title: "НЛО среди телефонов", sub: "Учёные изучают твоё устройство. Никто не понимает, как оно работает." },
+    { min: 2500,  max: 3500,  emoji: "🛰️", title: "Сервер NASA на минималках", sub: "Почти что сервер NASA. Илон Маск уже добавляет тебя в друзья." },
+    { min: 3500,  max: 5000,  emoji: "🧠", title: "Суперкомпьютер в кармане", sub: "Ты носишь в кармане суперкомпьютер. Учёные в шоке." },
+    { min: 5000,  max: 7500,  emoji: "⚡", title: "Молния в кармане", sub: "Твоё устройство быстрее, чем скорость света. Физики в панике." },
+    { min: 7500,  max: 10000, emoji: "📞", title: "Илон Маск звонит", sub: "Илон Маск уже набирает твой номер. Не сбрасывай — это про Mars." },
+    { min: 10000, max: 15000, emoji: "🌟", title: "Звезда среди устройств", sub: "Твоё устройство сияет ярче всех. Остальные носят солнцезащитные очки." },
+    { min: 15000, max: 20000, emoji: "🔮", title: "Магический артефакт", sub: "Это не телефон, это магический артефакт из другой вселенной." },
+    { min: 20000, max: 25000, emoji: "🌌", title: "Чит-код вселенной", sub: "Твоё устройство — это чит-код вселенной. Разработчики в панике." },
+    { min: 25000, max: 35000, emoji: "🕳️", title: "Чёрная дыра производительности", sub: "Твоё устройство поглощает FPS как чёрная дыра. Ничто не может его остановить." },
+    { min: 35000, max: 50000, emoji: "🔓", title: "Взломщик Матрицы", sub: "Ты взломал Матрицу. Нео просит автограф." },
+    { min: 50000, max: 75000, emoji: "👽", title: "Технология инопланетян", sub: "Это точно не земная технология. Инопланетяне уже летят к тебе." },
+    { min: 75000, max: 100000,emoji: "🌠", title: "За гранью понимания", sub: "Твоё устройство работает на физике, которую люди ещё не открыли." },
+    { min: 100000,max: Infinity, emoji: "👑", title: "Король FPS-тестов", sub: "Абсолютный доминатор. Все остальные тесты удалили себя от стыда." },
+];
+
+// ============ STATE ============
+let icons = [];
+let running = false;
+let frameCount = 0;
+let lastFpsTime = 0;
+let currentFps = 60;
+let lowFpsFrames = 0;
+let animId = null;let spawnTimer = null;
+let spawnRate = 3;
+let totalSpawned = 0;
+let iconImages = [];
+let W, H;
+
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+const bgCanvas = document.getElementById('bgCanvas');
+const bgCtx = bgCanvas.getContext('2d');
+
+const hud = document.getElementById('hud');
+const iconCountEl = document.getElementById('iconCount');
+const fpsDisplayEl = document.getElementById('fpsDisplay');
+const startScreen = document.getElementById('startScreen');
+const resultScreen = document.getElementById('resultScreen');
+
+function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W;
+    canvas.height = H;
+    bgCanvas.width = W;
+    bgCanvas.height = H;
+}
+resize();
+window.addEventListener('resize', resize);
+
+// ============ PRELOAD SVG IMAGES ============
+function preloadIcons() {
+    const promises = SVG_TEMPLATES.map(svg => {
+        return new Promise(resolve => {
+            const img = new Image();
+            const blob = new Blob([svg], { type: 'image/svg+xml' });
+            const url = URL.createObjectURL(blob);
+            img.onload = () => {
+                URL.revokeObjectURL(url);
+                resolve(img);
+            };
+            img.onerror = () => resolve(null);
+            img.src = url;
+        });
+    });
+    return Promise.all(promises);
+}
+
+// ============ BACKGROUND PARTICLES ============
+let bgParticles = [];
+function initBgParticles() {
+    bgParticles = [];    for (let i = 0; i < 60; i++) {
+        bgParticles.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: Math.random() * 2 + 0.5,
+            vx: (Math.random() - 0.5) * 0.3,
+            vy: (Math.random() - 0.5) * 0.3,
+            alpha: Math.random() * 0.4 + 0.1,
+        });
+    }
+}
+initBgParticles();
+
+function drawBg(time) {
+    bgCtx.clearRect(0, 0, W, H);
+    for (const p of bgParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = W;
+        if (p.x > W) p.x = 0;
+        if (p.y < 0) p.y = H;
+        if (p.y > H) p.y = 0;
+        const flicker = 0.7 + 0.3 * Math.sin(time * 0.001 + p.x);
+        bgCtx.beginPath();
+        bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = `rgba(150, 130, 255, ${p.alpha * flicker})`;
+        bgCtx.fill();
+    }
+}
+
+// ============ ICON CLASS ============
+class Icon {
+    constructor() {
+        this.img = iconImages[Math.floor(Math.random() * iconImages.length)];
+        this.size = 20 + Math.random() * 22;
+        this.x = Math.random() * (W - this.size);
+        this.y = Math.random() * (H - this.size);
+        const speed = 0.8 + Math.random() * 2.2;
+        const angle = Math.random() * Math.PI * 2;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.rotation = Math.random() * Math.PI * 2;
+        this.rotSpeed = (Math.random() - 0.5) * 0.04;
+        this.scale = 0;
+        this.targetScale = 1;
+        this.alpha = 1;
+        this.hueShift = Math.random() * 30 - 15;
+    }
+
+    update() {        this.x += this.vx;
+        this.y += this.vy;
+        this.rotation += this.rotSpeed;
+        this.scale += (this.targetScale - this.scale) * 0.1;
+
+        if (this.x <= 0 || this.x + this.size >= W) {
+            this.vx *= -1;
+            this.x = Math.max(0, Math.min(this.x, W - this.size));
+        }
+        if (this.y <= 0 || this.y + this.size >= H) {
+            this.vy *= -1;
+            this.y = Math.max(0, Math.min(this.y, H - this.size));
+        }
+    }
+
+    draw(ctx) {
+        if (!this.img) return;
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.translate(this.x + this.size / 2, this.y + this.size / 2);
+        ctx.rotate(this.rotation);
+        ctx.scale(this.scale, this.scale);
+        ctx.drawImage(this.img, -this.size / 2, -this.size / 2, this.size, this.size);
+        ctx.restore();
+    }
+}
+
+// ============ SPAWN ============
+function spawnIcons(count) {
+    for (let i = 0; i < count; i++) {
+        icons.push(new Icon());
+        totalSpawned++;
+    }
+}
+
+function startSpawning() {
+    let tick = 0;
+    spawnTimer = setInterval(() => {
+        tick++;
+        // Gradually increase spawn rate
+        let amount;
+        if (tick < 10) amount = 3;
+        else if (tick < 25) amount = 6;
+        else if (tick < 50) amount = 12;
+        else if (tick < 80) amount = 20;
+        else if (tick < 120) amount = 35;
+        else if (tick < 180) amount = 55;
+        else amount = 80;
+
+        spawnIcons(amount);        iconCountEl.textContent = icons.length;
+    }, 500);
+}
+
+// ============ MAIN LOOP ============
+let lastTime = 0;
+let fpsSamples = [];
+
+function mainLoop(timestamp) {
+    if (!running) return;
+
+    // FPS calculation
+    if (lastTime) {
+        const delta = timestamp - lastTime;
+        const instantFps = 1000 / delta;
+        fpsSamples.push(instantFps);
+        if (fpsSamples.length > 30) fpsSamples.shift();
+        currentFps = fpsSamples.reduce((a, b) => a + b, 0) / fpsSamples.length;
+
+        fpsDisplayEl.textContent = Math.round(currentFps);
+
+        // Color FPS display
+        if (currentFps < 10) fpsDisplayEl.style.color = '#ff4757';
+        else if (currentFps < 30) fpsDisplayEl.style.color = '#ffa502';
+        else fpsDisplayEl.style.color = '#888';
+
+        // Check if FPS is consistently low
+        if (fpsSamples.length >= 20) {
+            const recentAvg = fpsSamples.slice(-20).reduce((a, b) => a + b, 0) / 20;
+            if (recentAvg < 5) {
+                lowFpsFrames++;
+                if (lowFpsFrames > 15) {
+                    endTest();
+                    return;
+                }
+            } else {
+                lowFpsFrames = Math.max(0, lowFpsFrames - 1);
+            }
+        }
+    }
+    lastTime = timestamp;
+
+    // Clear
+    ctx.clearRect(0, 0, W, H);
+
+    // Update and draw icons
+    for (let i = 0; i < icons.length; i++) {
+        icons[i].update();
+        icons[i].draw(ctx);
+    }
+    animId = requestAnimationFrame(mainLoop);
+}
+
+// ============ START / END ============
+async function startTest() {
+    startScreen.style.display = 'none';
+    resultScreen.style.display = 'none';
+    hud.style.display = 'flex';
+
+    icons = [];
+    totalSpawned = 0;
+    lowFpsFrames = 0;
+    fpsSamples = [];
+    lastTime = 0;
+    currentFps = 60;
+
+    iconCountEl.textContent = '0';
+    fpsDisplayEl.textContent = '60';
+    fpsDisplayEl.style.color = '#888';
+
+    // Preload
+    iconImages = await preloadIcons();
+    iconImages = iconImages.filter(Boolean);
+
+    running = true;
+    startSpawning();
+    animId = requestAnimationFrame(mainLoop);
+}
+
+function endTest() {
+    running = false;
+    if (animId) cancelAnimationFrame(animId);
+    if (spawnTimer) clearInterval(spawnTimer);
+    hud.style.display = 'none';
+
+    const count = icons.length;
+    const tier = TITLES.find(t => count >= t.min && count < t.max) || TITLES[TITLES.length - 1];
+
+    document.getElementById('resultEmoji').textContent = tier.emoji;
+    document.getElementById('resultTitle').textContent = tier.title;
+    document.getElementById('resultScore').textContent = `${count.toLocaleString()} иконок на экране`;
+    document.getElementById('resultSubtitle').textContent = tier.sub;
+
+    resultScreen.style.display = 'flex';
+
+    // Clear icons from memory
+    setTimeout(() => { icons = []; }, 100);
+}
+// ============ EVENTS ============
+document.getElementById('startBtn').addEventListener('click', startTest);
+document.getElementById('restartBtn').addEventListener('click', startTest);
+
+// Background animation loop (always running)
+function bgLoop(t) {
+    drawBg(t);
+    requestAnimationFrame(bgLoop);
+}
+requestAnimationFrame(bgLoop);
+</script>
+</body>
+</html>
