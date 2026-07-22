@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -211,7 +211,7 @@ canvas {
 
 <div id="startScreen">
     <div class="logo">⚡</div>
-    <h1>Готов проверить свое устройство на мощь?</h1>
+    <h1>Готов проверить свой телефон на мощь?</h1>
     <p>Мы будем нагружать экран SVG-иконками пока устройство не сдастся. Посмотрим, на что ты способен!</p>
     <button id="startBtn">Начать 🚀</button>
 </div>
@@ -378,21 +378,23 @@ class Icon {
         this.size = 20 + Math.random() * 22;
         this.x = Math.random() * (W - this.size);
         this.y = Math.random() * (H - this.size);
-        const speed = 0.8 + Math.random() * 2.2;
+        // Скорость в пикселях в секунду (нормализована к 60 FPS)
+        const baseSpeed = 60 + Math.random() * 140; // 60-200 пикселей в секунду
         const angle = Math.random() * Math.PI * 2;
-        this.vx = Math.cos(angle) * speed;
-        this.vy = Math.sin(angle) * speed;
+        this.vx = Math.cos(angle) * baseSpeed;
+        this.vy = Math.sin(angle) * baseSpeed;
         this.rotation = Math.random() * Math.PI * 2;
-        this.rotSpeed = (Math.random() - 0.5) * 0.04;
+        this.rotSpeed = (Math.random() - 0.5) * 2.4; // радиан в секунду
         this.scale = 0;
         this.targetScale = 1;
         this.alpha = 1;
         this.hueShift = Math.random() * 30 - 15;
     }
-
-    update() {        this.x += this.vx;
-        this.y += this.vy;
-        this.rotation += this.rotSpeed;
+    update(deltaTime) {
+        // Используем deltaTime для независимой от FPS скорости
+        this.x += this.vx * deltaTime;
+        this.y += this.vy * deltaTime;
+        this.rotation += this.rotSpeed * deltaTime;
         this.scale += (this.targetScale - this.scale) * 0.1;
 
         if (this.x <= 0 || this.x + this.size >= W) {
@@ -438,8 +440,8 @@ function startSpawning() {
         else if (tick < 120) amount = 35;
         else if (tick < 180) amount = 55;
         else amount = 80;
-
-        spawnIcons(amount);        iconCountEl.textContent = icons.length;
+        spawnIcons(amount);
+        iconCountEl.textContent = icons.length;
     }, 500);
 }
 
@@ -453,6 +455,7 @@ function mainLoop(timestamp) {
     // FPS calculation
     if (lastTime) {
         const delta = timestamp - lastTime;
+        const deltaTime = delta / 1000; // в секундах
         const instantFps = 1000 / delta;
         fpsSamples.push(instantFps);
         if (fpsSamples.length > 30) fpsSamples.shift();
@@ -478,17 +481,21 @@ function mainLoop(timestamp) {
                 lowFpsFrames = Math.max(0, lowFpsFrames - 1);
             }
         }
+
+        // Update icons with deltaTime
+        for (let i = 0; i < icons.length; i++) {
+            icons[i].update(deltaTime);
+        }
     }
     lastTime = timestamp;
-
     // Clear
     ctx.clearRect(0, 0, W, H);
 
-    // Update and draw icons
+    // Draw icons
     for (let i = 0; i < icons.length; i++) {
-        icons[i].update();
         icons[i].draw(ctx);
     }
+
     animId = requestAnimationFrame(mainLoop);
 }
 
@@ -531,12 +538,12 @@ function endTest() {
     document.getElementById('resultTitle').textContent = tier.title;
     document.getElementById('resultScore').textContent = `${count.toLocaleString()} иконок на экране`;
     document.getElementById('resultSubtitle').textContent = tier.sub;
-
     resultScreen.style.display = 'flex';
 
     // Clear icons from memory
     setTimeout(() => { icons = []; }, 100);
 }
+
 // ============ EVENTS ============
 document.getElementById('startBtn').addEventListener('click', startTest);
 document.getElementById('restartBtn').addEventListener('click', startTest);
