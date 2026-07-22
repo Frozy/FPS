@@ -27,6 +27,7 @@ canvas {
     top: 0;
     left: 0;
     z-index: 1;
+    will-change: transform;
 }
 
 #hud {
@@ -46,8 +47,8 @@ canvas {
 #hud .icons-count {
     font-size: 18px;
     font-weight: 700;
-    color: #fff;
-    text-shadow: 0 0 20px rgba(255,255,255,0.3);}
+    color: #fff;    text-shadow: 0 0 20px rgba(255,255,255,0.3);
+}
 
 #hud .fps-display {
     font-size: 16px;
@@ -95,8 +96,8 @@ canvas {
     color: #666;
     text-align: center;
     margin-bottom: 40px;
-    padding: 0 30px;
-    max-width: 400px;    line-height: 1.5;
+    padding: 0 30px;    max-width: 400px;
+    line-height: 1.5;
 }
 
 #startBtn {
@@ -144,8 +145,8 @@ canvas {
 }
 
 #resultScreen .result-title {
-    font-size: clamp(24px, 6vw, 42px);
-    font-weight: 800;    text-align: center;
+    font-size: clamp(24px, 6vw, 42px);    font-weight: 800;
+    text-align: center;
     margin-bottom: 12px;
     background: linear-gradient(135deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
     -webkit-background-clip: text;
@@ -193,8 +194,8 @@ canvas {
 }
 
 .bg-particles {
-    position: fixed;
-    inset: 0;    z-index: 0;
+    position: fixed;    inset: 0;
+    z-index: 0;
     pointer-events: none;
 }
 </style>
@@ -242,8 +243,8 @@ const SVG_TEMPLATES = [
     // Triangle
     `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g7" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00B894"/><stop offset="100%" stop-color="#00CEC9"/></linearGradient></defs><polygon points="20,3 38,36 2,36" fill="url(#g7)" stroke="#FFF3" stroke-width="0.5"/></svg>`,
     // Cross/Plus
-    `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g8" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FF6348"/><stop offset="100%" stop-color="#FF4757"/></linearGradient></defs><path d="M15,4 H25 V15 H36 V25 H25 V36 H15 V25 H4 V15 H15 Z" fill="url(#g8)" stroke="#FFF3" stroke-width="0.5"/></svg>`,
-    // Flower    `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g9" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FF9FF3"/><stop offset="100%" stop-color="#F368E0"/></linearGradient></defs><circle cx="20" cy="10" r="8" fill="url(#g9)" opacity="0.8"/><circle cx="30" cy="18" r="8" fill="url(#g9)" opacity="0.8"/><circle cx="26" cy="30" r="8" fill="url(#g9)" opacity="0.8"/><circle cx="14" cy="30" r="8" fill="url(#g9)" opacity="0.8"/><circle cx="10" cy="18" r="8" fill="url(#g9)" opacity="0.8"/><circle cx="20" cy="20" r="6" fill="#FECA57"/></svg>`,
+    `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g8" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FF6348"/><stop offset="100%" stop-color="#FF4757"/></linearGradient></defs><path d="M15,4 H25 V15 H36 V25 H25 V36 H15 V25 H4 V15 H15 Z" fill="url(#g8)" stroke="#FFF3" stroke-width="0.5"/></svg>`,    // Flower
+    `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g9" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FF9FF3"/><stop offset="100%" stop-color="#F368E0"/></linearGradient></defs><circle cx="20" cy="10" r="8" fill="url(#g9)" opacity="0.8"/><circle cx="30" cy="18" r="8" fill="url(#g9)" opacity="0.8"/><circle cx="26" cy="30" r="8" fill="url(#g9)" opacity="0.8"/><circle cx="14" cy="30" r="8" fill="url(#g9)" opacity="0.8"/><circle cx="10" cy="18" r="8" fill="url(#g9)" opacity="0.8"/><circle cx="20" cy="20" r="6" fill="#FECA57"/></svg>`,
     // Shield
     `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g10" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#54A0FF"/><stop offset="100%" stop-color="#2E86DE"/></linearGradient></defs><path d="M20,2 L36,10 V24 C36,32 20,38 20,38 C20,38 4,32 4,24 V10 Z" fill="url(#g10)" stroke="#FFF3" stroke-width="0.5"/><path d="M20,12 L16,20 L20,18 L24,26" stroke="#FFF" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
     // Crescent moon
@@ -291,17 +292,17 @@ let running = false;
 let frameCount = 0;
 let lastFpsTime = 0;
 let currentFps = 60;
-let lowFpsFrames = 0;
-let animId = null;let spawnTimer = null;
+let lowFpsFrames = 0;let animId = null;
+let spawnTimer = null;
 let spawnRate = 3;
 let totalSpawned = 0;
 let iconImages = [];
 let W, H;
 
 const canvas = document.getElementById('mainCanvas');
-const ctx = canvas.getContext('2d');
+const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
 const bgCanvas = document.getElementById('bgCanvas');
-const bgCtx = bgCanvas.getContext('2d');
+const bgCtx = bgCanvas.getContext('2d', { alpha: false });
 
 const hud = document.getElementById('hud');
 const iconCountEl = document.getElementById('iconCount');
@@ -340,8 +341,8 @@ function preloadIcons() {
 
 // ============ BACKGROUND PARTICLES ============
 let bgParticles = [];
-function initBgParticles() {
-    bgParticles = [];    for (let i = 0; i < 60; i++) {
+function initBgParticles() {    bgParticles = [];
+    for (let i = 0; i < 60; i++) {
         bgParticles.push({
             x: Math.random() * W,
             y: Math.random() * H,
@@ -438,8 +439,8 @@ function startSpawning() {
         else if (tick < 50) amount = 12;
         else if (tick < 80) amount = 20;
         else if (tick < 120) amount = 35;
-        else if (tick < 180) amount = 55;
-        else amount = 80;
+        else if (tick < 180) amount = 55;        else amount = 80;
+
         spawnIcons(amount);
         iconCountEl.textContent = icons.length;
     }, 500);
@@ -448,6 +449,7 @@ function startSpawning() {
 // ============ MAIN LOOP ============
 let lastTime = 0;
 let fpsSamples = [];
+let frameTimes = [];
 
 function mainLoop(timestamp) {
     if (!running) return;
@@ -457,11 +459,21 @@ function mainLoop(timestamp) {
         const delta = timestamp - lastTime;
         const deltaTime = delta / 1000; // в секундах
         const instantFps = 1000 / delta;
-        fpsSamples.push(instantFps);
-        if (fpsSamples.length > 30) fpsSamples.shift();
-        currentFps = fpsSamples.reduce((a, b) => a + b, 0) / fpsSamples.length;
+        
+        // Сохраняем время каждого кадра для точного подсчёта FPS
+        frameTimes.push(timestamp);
+        if (frameTimes.length > 60) frameTimes.shift();
+        
+        // Считаем реальный FPS за последнюю секунду
+        if (frameTimes.length > 1) {
+            const timeSpan = frameTimes[frameTimes.length - 1] - frameTimes[0];
+            if (timeSpan > 0) {
+                currentFps = ((frameTimes.length - 1) / timeSpan) * 1000;
+            }
+        }
 
-        fpsDisplayEl.textContent = Math.round(currentFps);
+        // Показываем FPS с одним знаком после запятой для точности
+        fpsDisplayEl.textContent = currentFps.toFixed(1);
 
         // Color FPS display
         if (currentFps < 10) fpsDisplayEl.style.color = '#ff4757';
@@ -469,13 +481,14 @@ function mainLoop(timestamp) {
         else fpsDisplayEl.style.color = '#888';
 
         // Check if FPS is consistently low
-        if (fpsSamples.length >= 20) {
-            const recentAvg = fpsSamples.slice(-20).reduce((a, b) => a + b, 0) / 20;
+        if (frameTimes.length >= 20) {
+            const recentSpan = frameTimes[frameTimes.length - 1] - frameTimes[frameTimes.length - 20];
+            const recentAvg = recentSpan > 0 ? ((19 / recentSpan) * 1000) : 60;
+            
             if (recentAvg < 5) {
                 lowFpsFrames++;
                 if (lowFpsFrames > 15) {
-                    endTest();
-                    return;
+                    endTest();                    return;
                 }
             } else {
                 lowFpsFrames = Math.max(0, lowFpsFrames - 1);
@@ -488,6 +501,7 @@ function mainLoop(timestamp) {
         }
     }
     lastTime = timestamp;
+
     // Clear
     ctx.clearRect(0, 0, W, H);
 
@@ -508,12 +522,12 @@ async function startTest() {
     icons = [];
     totalSpawned = 0;
     lowFpsFrames = 0;
-    fpsSamples = [];
+    frameTimes = [];
     lastTime = 0;
     currentFps = 60;
 
     iconCountEl.textContent = '0';
-    fpsDisplayEl.textContent = '60';
+    fpsDisplayEl.textContent = '60.0';
     fpsDisplayEl.style.color = '#888';
 
     // Preload
@@ -524,7 +538,6 @@ async function startTest() {
     startSpawning();
     animId = requestAnimationFrame(mainLoop);
 }
-
 function endTest() {
     running = false;
     if (animId) cancelAnimationFrame(animId);
@@ -538,6 +551,7 @@ function endTest() {
     document.getElementById('resultTitle').textContent = tier.title;
     document.getElementById('resultScore').textContent = `${count.toLocaleString()} иконок на экране`;
     document.getElementById('resultSubtitle').textContent = tier.sub;
+
     resultScreen.style.display = 'flex';
 
     // Clear icons from memory
